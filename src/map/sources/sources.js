@@ -1,0 +1,1 @@
+// enables the map area restriction

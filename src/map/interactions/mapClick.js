@@ -1,0 +1,1 @@
+// enables map interactions
