@@ -9,6 +9,42 @@
     <script type="module" src="src/main.js" defer></script>
 </head>
 <body>
-    <div class="container"></div>
+    <div class="app-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>UGPS</h1>
+            <p>University of Calabar</p>
+        </div>
+
+        <div class="search-section">
+            <h2>Find a Location</h2>
+            <input
+                type="text"
+                placeholder="Search campus..."
+            >
+        </div>
+
+        <div class="navigation-section">
+            <h2>Navigation</h2>
+
+            <input
+                type="text"
+                placeholder="Starting point"
+            >
+
+            <input
+                type="text"
+                placeholder="Destination"
+            >
+
+            <button>Find Route</button>
+        </div>
+    </aside>
+
+    <main class="map-container" id="map">
+    </main>
+
+</div>
 </body>
 </html>

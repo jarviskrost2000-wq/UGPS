@@ -5,3 +5,25 @@
     margin: 0;
     padding: 0;
 }
+
+:root {
+    /* Brand colours */
+    --primary-color: #173F91;
+    --secondary-color: #0D2452;
+    --background-color: #F4F6FA;
+    --surface-color: #FFFFFF;
+    --text-color: #1E293B;
+    --muted-color: #64748B;
+    --border-color: #E2E8F0;
+
+    /* Typography */
+    --font-family: 'Inter', sans-serif;
+
+    /* Layout */
+    --sidebar-width: 350px;
+    --header-height: 80px;
+
+    /* Effects */
+    --border-radius: 10px;
+    --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
