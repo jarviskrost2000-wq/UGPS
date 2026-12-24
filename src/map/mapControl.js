@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 
 export function addMapControls(map) {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');

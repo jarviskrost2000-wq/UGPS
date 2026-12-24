@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import { mapConfig, unicalBounds } from './mapConfig.js';
 import { addMapControls } from './mapControl.js';
 import { addSources, updateSources, updateRouteSource } from './sources/sources.js';

@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (char) =>
