@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNICAL GPS</title>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>UGPS</h1>
+        <p>University of Calabar</p>
+      </div>
+
+      <div class="status-box" id="status-box">
+        Loading UNICAL map data...
+      </div>
+
+      <div class="search-section">
+        <label for="destination-input">Where are you going?</label>
+        <input
+          id="destination-input"
+          type="text"
+          placeholder="Search building, road, or landmark..."
+          autocomplete="off"
+        />
+        <ul id="search-results" class="search-results hidden"></ul>
+      </div>
+
+      <div class="action-row">
+        <button id="find-route-btn" type="button">Find Route</button>
+        <button id="clear-route-btn" type="button" class="secondary-btn">Clear</button>
+      </div>
+
+      <div id="route-info" class="route-info hidden">
+        <h2 id="route-dest-name">Destination</h2>
+        <p id="route-distance">Distance: --</p>
+        <p id="route-note" class="route-note"></p>
+      </div>
+
+      <div id="wrong-way-alert" class="wrong-way-alert hidden">
+        ⚠️ You are going off route! Please turn back toward the blue line.
+      </div>
+    </aside>
+
+    <main class="map-container" id="map"></main>
+  </div>
+</body>
+</html>
