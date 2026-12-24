@@ -1,14 +1,18 @@
 import { toFeatureCollection } from '../utils/geojson.js';
 import { isValidCoordinate, getFeatureCenter } from '../utils/coordinates.js';
 
-const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const OVERPASS_URLS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+];
 
 // [west, south, east, north] for UNICAL area
 const [west, south, east, north] = [8.333333, 4.933333, 8.366667, 4.958333];
 const bbox = `${south},${west},${north},${east}`;
 
 const query = `
-[out:json][timeout:60];
+[out:json][timeout:25];
 (
   way["highway"](${bbox});
   way["building"](${bbox});
@@ -21,31 +25,40 @@ const query = `
 out body geom;
 `;
 
-export async function fetchUnicalMapData() {
-  const response = await fetch(OVERPASS_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
-    },
-    body: new URLSearchParams({ data: query })
-  });
+async function fetchFromOverpass(url, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  if (!response.ok) {
-    throw new Error(`Overpass request failed: ${response.status}`);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({ data: query }),
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw new Error(`Overpass request failed: ${response.status}`);
+    }
+
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
   }
+}
 
-  const data = await response.json();
-
+function parseElements(elements = []) {
   const roads = [];
   const buildings = [];
   const boundaries = [];
   const landmarks = [];
   const searchablePlaces = [];
 
-  for (const element of data.elements || []) {
+  for (const element of elements) {
     const tags = element.tags || {};
 
-    // Roads and walkways
     if (element.type === 'way' && tags.highway && element.geometry) {
       const coordinates = element.geometry.map((p) => [p.lon, p.lat]);
       const feature = {
@@ -75,7 +88,6 @@ export async function fetchUnicalMapData() {
       }
     }
 
-    // Buildings
     if (element.type === 'way' && tags.building && element.geometry) {
       const coordinates = element.geometry.map((p) => [p.lon, p.lat]);
       const isClosed =
@@ -112,7 +124,6 @@ export async function fetchUnicalMapData() {
       }
     }
 
-    // Campus boundaries
     if (
       element.type === 'way' &&
       element.geometry &&
@@ -139,7 +150,6 @@ export async function fetchUnicalMapData() {
       }
     }
 
-    // Landmarks & named points
     if (
       element.type === 'node' &&
       element.lat !== undefined &&
@@ -182,5 +192,28 @@ export async function fetchUnicalMapData() {
     boundaries: toFeatureCollection(boundaries),
     landmarks: toFeatureCollection(landmarks),
     searchablePlaces
+  };
+}
+
+export async function fetchUnicalMapData() {
+  let lastError = null;
+
+  for (const url of OVERPASS_URLS) {
+    try {
+      const data = await fetchFromOverpass(url, 15000);
+      return parseElements(data.elements);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  console.warn('All Overpass mirrors failed:', lastError);
+
+  return {
+    roads: toFeatureCollection(),
+    buildings: toFeatureCollection(),
+    boundaries: toFeatureCollection(),
+    landmarks: toFeatureCollection(),
+    searchablePlaces: []
   };
 }
