@@ -34,7 +34,9 @@ let destMarker = null;
 let lastVibrationTime = 0;
 
 function setStatus(message) {
-  statusBox.textContent = message;
+  if (statusBox) {
+    statusBox.textContent = message;
+  }
 }
 
 function updateUserMarker(lngLat) {
@@ -186,7 +188,12 @@ destInput.addEventListener('input', () => {
 findRouteBtn.addEventListener('click', handleFindRoute);
 clearRouteBtn.addEventListener('click', clearRoute);
 
+window.addEventListener('resize', () => {
+  map.resize();
+});
+
 map.on('load', async () => {
+  map.resize();
   map.fitBounds(unicalBounds, { padding: 50 });
 
   addSources(map);
@@ -195,18 +202,33 @@ map.on('load', async () => {
   registerMapClicks(map);
   registerMapHover(map);
 
+  setStatus('Map ready. Loading UNICAL places...');
+
   try {
     const data = await fetchUnicalMapData();
     updateSources(map, data);
-    searchablePlaces = data.searchablePlaces;
+    searchablePlaces = data.searchablePlaces || [];
     roadGraph = buildRoadGraph(data.roads);
 
-    setStatus(
-      `Ready — ${data.buildings.features.length} buildings, ${data.roads.features.length} roads, ${data.landmarks.features.length} landmarks loaded.`
-    );
+    const buildingsCount = data.buildings?.features?.length || 0;
+    const roadsCount = data.roads?.features?.length || 0;
+    const landmarksCount = data.landmarks?.features?.length || 0;
+    const boundariesCount = data.boundaries?.features?.length || 0;
+
+    if (buildingsCount + roadsCount + landmarksCount + boundariesCount === 0) {
+      setStatus(
+        'Campus places could not load right now (Overpass slow or timed out). Base map is still usable.'
+      );
+    } else {
+      setStatus(
+        `Ready — ${buildingsCount} buildings, ${roadsCount} roads, ${landmarksCount} landmarks loaded.`
+      );
+    }
   } catch (error) {
     console.error('Unable to load geographical data:', error);
-    setStatus('Failed to load UNICAL map data from Overpass. Please refresh.');
+    setStatus(
+      'Failed to load UNICAL map data from Overpass. Base map is still usable.'
+    );
   }
 
   // Start watching live user position for wrong-way detection
