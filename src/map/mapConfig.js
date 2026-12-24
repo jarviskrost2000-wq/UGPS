@@ -8,7 +8,7 @@ export const unicalBounds = [
 
 export const mapConfig = {
   container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
+  style: 'https://tiles.openfreemap.org/styles/liberty',
   center: unicalCenter,
   zoom: 15,
   minZoom: 12,

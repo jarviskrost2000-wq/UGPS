@@ -201,6 +201,8 @@ button:hover {
   }
 
   .map-container {
-    height: 56%;
+    flex: 1;
+    height: auto;
+    min-height: 220px;
   }
 }
